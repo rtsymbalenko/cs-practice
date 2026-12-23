@@ -115,3 +115,74 @@ arousal_np = np.array(arousal)
 table = np.stack([valence_np, arousal_np], axis=1)
 print("table shape:", table.shape)
 print(table[:3, :2])
+
+
+
+import matplotlib.pyplot as plt
+
+# 1. линия
+by_year_total = {}
+for y in years:
+    by_year_total[y] = by_year_total.get(y, 0) + 1
+sorted_years = sorted(by_year_total.keys())
+counts = [by_year_total[y] for y in sorted_years]
+
+fig, ax = plt.subplots()
+ax.plot(sorted_years, counts)
+ax.set_title("Количество треков по годам")
+ax.set_xlabel("Год")
+ax.set_ylabel("Количество треков")
+fig.savefig("charts/by_year.png", dpi=160, bbox_inches="tight")
+plt.close(fig)
+
+# 2. столбцы
+unique_genres = sorted(set(genres))
+avg_pop_by_genre = []
+for g in unique_genres:
+    vals = extract_column(rows, "track_popularity", float, ("track_genre", g))
+    avg_pop_by_genre.append(round(avg(vals), 3))
+
+fig, ax = plt.subplots(figsize=(14, 6))
+ax.bar(unique_genres, avg_pop_by_genre)
+ax.set_title("Средняя популярность по жанрам")
+ax.set_xlabel("Жанр")
+ax.set_ylabel("Популярность")
+ax.set_ylim(bottom=0)
+plt.xticks(rotation=90, fontsize=6)
+fig.savefig("charts/by_genre.png", dpi=160, bbox_inches="tight")
+plt.close(fig)
+
+# 3. гистограмма
+step = 5
+min_bpm = int(min(tempos) // step) * step
+max_bpm = int(max(tempos) // step) * step + step
+
+bins = list(range(min_bpm, max_bpm + step, step))
+counts_bpm = [0] * (len(bins) - 1)
+
+for t in tempos:
+    idx = int((t - min_bpm) // step)
+    if idx == len(counts_bpm):
+        idx -= 1  # если ровно на верхней границе
+    counts_bpm[idx] += 1
+
+fig, ax = plt.subplots(figsize=(12, 6))
+ax.bar(bins[:-1], counts_bpm, width=step, align="edge")
+ax.set_title("Распределение BPM")
+ax.set_xlabel("Tempo, BPM")
+ax.set_ylabel("Количество треков")
+ax.set_xticks(range(0, 220, 5))
+ax.tick_params(axis="x", rotation=90)
+fig.savefig("charts/tempo_hist.png", dpi=160, bbox_inches="tight")
+plt.close(fig)
+
+# 4. scatter
+fig, ax = plt.subplots(figsize=(10, 10))
+ax.scatter(valence, arousal, s=4, alpha=0.4)
+ax.axvline(0.5, color="black", linestyle="--", linewidth=1)
+ax.axhline(0.5, color="black", linestyle="--", linewidth=1)
+ax.set_title("Модель Расселла")
+ax.set_xlabel("Valence")
+ax.set_ylabel("Arousal")
+fig.savefig("charts/russell_scatter.png", dpi=160, bbox_inches="tight")
+plt.close(fig)
