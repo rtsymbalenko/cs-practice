@@ -96,3 +96,22 @@ for line in lines:
 
 with open("results/answers.txt", "w", encoding="utf-8") as f:
     f.write("\n".join(lines) + "\n")
+
+
+
+import numpy as np
+
+durations_np = np.array(durations)
+
+print("Размер:", durations_np.shape)
+print("Среднее:", int(durations_np.mean()), "Максимальное:", durations_np.max())
+
+above_average = durations_np[durations_np > durations_np.mean()]
+print("Выше среднего:", len(above_average))
+
+valence_np = np.array(valence)
+arousal_np = np.array(arousal)
+
+table = np.stack([valence_np, arousal_np], axis=1)
+print("table shape:", table.shape)
+print(table[:3, :2])
